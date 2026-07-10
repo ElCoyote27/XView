@@ -1,8 +1,8 @@
 Summary: XView libraries for X11
 Name: xview
-%define BaseRelease 20260415
+%define BaseRelease 20260425
 Version: 3.2p1.4
-Release: 25.40%{?dist}
+Release: 25.41%{?dist}
 Distribution: RHAS 4 (Nahant) / RHAS 5 (Tikanga) / RHEL 6 (Santiago) / RHEL 7 (Maipo) / RHEL 8 (Ootpa) / RHEL 9 (Plow)
 Packager: Vincent S. Cojot <openlook@NOSPAM.cojot.name>
 Source0: XView-%{version}-%{BaseRelease}.zip
@@ -70,6 +70,9 @@ Requires: libXpm, libX11, libXext, libXt, ncurses, xorg-x11-server-utils, xorg-x
 %define _enable_debug_packages 1
 
 %changelog
+* Fri Jul 10 2026 Vincent S. Cojot <openlook@NOSPAM.cojot.name> 3.2p1.4-25.41
+- rebuilt on RHEL9.8. Replace XAllocID() on Linux with xv_unique_key() too.
+
 * Wed Apr 15 2026 Vincent S. Cojot <openlook@NOSPAM.cojot.name> 3.2p1.4-25.40
 - update Xinitrc.ol to auto-unlock gnome keyring at OWacomp login.
 

@@ -771,18 +771,15 @@ server_init(parent, server_public, avlist)
      *    defaults_load_db((char *) NULL);
      */
 
-    /* Used by atom mgr */
-#if __linux__
-    /* Avoid crash with newer xcb-based xlibs: XAllocID() only worked
-     * by chance; XAllocIDs() is the safe alternative.
+    /* Used by atom mgr -- xv_unique_key() replaces XAllocID/XAllocIDs
+     * which are Xlib-internal macros that deadlock with libX11 >= 1.8
+     * (implicit XInitThreads).  The atom_mgr XIDs are only hash keys
+     * for XSaveContext/XFindContext; any unique non-zero values work.
      */
-    XAllocIDs((Display *)server->xdisplay, server->atom_mgr, sizeof(server->atom_mgr) / sizeof(*server->atom_mgr));
-#else
-    server->atom_mgr[ATOM] = (XID) XAllocID((Display *)server->xdisplay);
-    server->atom_mgr[NAME] = (XID) XAllocID((Display *)server->xdisplay);
-    server->atom_mgr[TYPE] = (XID) XAllocID((Display *)server->xdisplay);
-    server->atom_mgr[DATA] = (XID) XAllocID((Display *)server->xdisplay);
-#endif
+    server->atom_mgr[ATOM] = (XID) xv_unique_key();
+    server->atom_mgr[NAME] = (XID) xv_unique_key();
+    server->atom_mgr[TYPE] = (XID) xv_unique_key();
+    server->atom_mgr[DATA] = (XID) xv_unique_key();
 
     /* Key for XV_KEY_DATA.  Used in local dnd ops. */
     server->dnd_ack_key = xv_unique_key();
