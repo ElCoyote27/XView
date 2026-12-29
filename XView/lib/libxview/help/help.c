@@ -496,6 +496,7 @@ xv_help_render(client_window, client_data, client_event)
     }
 
     /* Draw magnifying glass over help image */
+    mglass_panel = (Panel)xv_get(help_info->mglass_msg, XV_OWNER);
     if (!help_info->mglass_image) {
 	help_info->mglass_image = xv_create(screen, SERVER_IMAGE,
 			                    XV_WIDTH, 199,

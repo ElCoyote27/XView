@@ -73,7 +73,7 @@ file_chooser_init( owner, public, avlist)
 {
     Fc_private *	private = xv_alloc( Fc_private );
     Attr_avlist 	attrs;
-    char *		label_str;
+    char *		label_str = XV_MSG("Open");
 
 
 
@@ -867,6 +867,7 @@ file_chooser_get ( public, status, attr, args )
 	return (Xv_opaque)XV_OK;
     } /* switch */
 
+    return (Xv_opaque) NULL;
 } /* file_chooser_get() */
 
 

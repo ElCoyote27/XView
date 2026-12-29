@@ -40,6 +40,7 @@ fullscreen_set_cursor(fs, cursor)
     Xv_Cursor       cursor;
 {
     (void) xv_set((Xv_opaque)fs, WIN_CURSOR, cursor, NULL);
+    return XV_OK;
 }
 
 Xv_public int

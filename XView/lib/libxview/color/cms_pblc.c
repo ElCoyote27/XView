@@ -314,7 +314,7 @@ cms_get_attr(cms_public, status, attr, args)
     va_list         	args;
 {
     Cms_info		*cms = CMS_PRIVATE(cms_public);
-    Xv_opaque		value;
+    Xv_opaque		value = (Xv_opaque) NULL;
 /* Alpha compatibility, mbuck@debian.org */
 #if 0
     Attr_avlist     	avlist = (Attr_avlist) args;

@@ -33,7 +33,7 @@ fullscreen_set_avlist(fullscreen_public, avlist)
     Xv_Cursor       cursor = fullscreen->cursor;
     int             saw_win_attr = FALSE;
     int             new_im = FALSE;
-    int		    saw_allow_events_attr = FALSE, allow_mode;
+    int		    saw_allow_events_attr = FALSE, allow_mode = AsyncBoth;
     int             saw_sync_now_attr = FALSE;
     int             sync_now = FALSE;	/* set only, create taken already */
     int             allow_sync_event = FALSE;	/* set takes care of it */
