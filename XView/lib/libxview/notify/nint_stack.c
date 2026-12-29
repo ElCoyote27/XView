@@ -66,7 +66,7 @@ nint_push_callout(client, cond)
      * consistency checking later.
      */
 /* Alpha compatibility, mbuck@debian.org */
-#if defined(__alpha) || defined(_XV_API_BROKEN_64BIT)
+#if defined(__alpha) || defined(_XV_API_BROKEN_64BIT) || defined(__x86_64__) || defined(__LP64__)
     stack_cond->data.an_u_int = (unsigned long) client->nclient;
 #else
     stack_cond->data.an_u_int = (u_int) client->nclient;

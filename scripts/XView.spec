@@ -71,6 +71,15 @@ Requires: libXpm, libX11, libXext, libXt, ncurses, xorg-x11-server-utils, xorg-x
 
 %changelog
 * Tue Dec 29 2026 Vincent S. Cojot <openlook@NOSPAM.cojot.name> 3.2p1.4-25.42
+- libxview: audit fixes: uninitialized returns, NULL guards at teardown,
+  UB argument lists in om_set, menu walks reading past item lists, textsw
+  line-table bounds, static XEvent in xv_input_readevent, SA_SIGINFO
+  handler chaining and fcntl/LP64 guards in the notifier.
+- textedit: overlapping strcpy() on the icon label now memmove().
+- olwm/olvwm-4.5: fall back to the "fixed" font instead of aborting when a
+  configured font is missing; handle format-32 properties as long
+  (LP64-safe, no 32-bit ABI change). Issues identified in the
+  retro-vault/open-look audit, applied independently.
 
 * Fri Jul 10 2026 Vincent S. Cojot <openlook@NOSPAM.cojot.name> 3.2p1.4-25.41
 - rebuilt on RHEL9.8. Replace XAllocID() on Linux with xv_unique_key() too.

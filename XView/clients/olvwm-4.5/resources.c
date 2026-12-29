@@ -1135,8 +1135,16 @@ cvtFont(dpy, item, string, addr)
     
     info = XLoadQueryFont(dpy, string);
 
-    if (info == NULL)
-	return False;
+    if (info == NULL) {
+        /* olvwm crashes on NULL font pointers -- try the core font. */
+        fprintf( stderr, "failed to load font `%s' -- using `fixed' instead\n",
+                 string );
+        info = XLoadQueryFont(dpy, "fixed" );
+        if (!info) {
+            fprintf( stderr, "failed to load `fixed' too -- expect a crash\n" );
+            return False;
+        }
+    }
 
     *dest = info;
     return True;
@@ -2121,6 +2129,22 @@ InitGlobals(dpy, cmdDB)
     if (GRV.GlyphFontInfo == NULL)
 	ErrorGeneral(GetString("can't open glyph font"));
 	/*NOTREACHED*/
+
+#ifndef OW_I18N_L4
+    /* Text fonts are replaceable; the GCs and layout need a valid font. */
+    {
+	XFontStruct **fonts[] = { &GRV.TitleFontInfo, &GRV.TextFontInfo,
+					  &GRV.ButtonFontInfo, &GRV.IconFontInfo };
+	int fi;
+
+	for (fi = 0; fi < (int)(sizeof(fonts) / sizeof(fonts[0])); fi++) {
+	    if (*fonts[fi] == NULL)
+		*fonts[fi] = XLoadQueryFont(dpy, "fixed");
+	    if (*fonts[fi] == NULL)
+		ErrorGeneral(GetString("can't open a text font"));
+	}
+    }
+#endif
 }
 
 /*

@@ -87,9 +87,10 @@ static struct sigcontext *ndet_signal_context;
 #else /* SVR4 */
 pkg_private_data struct sigaction ndet_sigvec =
 #ifndef __linux__
-	{SA_RESTART, {ndet_signal_catcher}, {0}, {0,0}};
+	{SA_RESTART | SA_SIGINFO, {ndet_signal_catcher}, {0}, {0,0}};
 #else
-	{ndet_signal_catcher,0,SA_RESTART,NULL}; /* handler,mask,flags,restorer */
+	{.sa_sigaction = ndet_signal_catcher,			/* needs SIGINFO */
+	 .sa_flags = SA_RESTART | SA_SIGINFO};
 #endif
 	static int      ndet_signal_code;
 	static ucontext_t *ndet_signal_context;
@@ -784,16 +785,17 @@ pkg_private void		/* Should be static but there might be
 #endif
 ndet_signal_catcher(sig, code, scp)
     int             sig;
-    int             code;
 #if !defined(SVR4) && !defined(__linux__)
+    int             code;
     struct sigcontext *scp;
 #else /* SVR4 */
+    siginfo_t	*code;
     ucontext_t *scp;
 #endif /* SVR4 */
 {
 
 #if defined(SVR4) || defined(__linux__)
-    void        (*old_handler) () = ndet_prev_sigvec[sig].sa_handler;
+    struct sigaction *old_action = &ndet_prev_sigvec[sig];
 #else
     void        (*old_handler) () = ndet_prev_sigvec[sig].sv_handler;
 #endif /* SVR4 */
@@ -820,7 +822,11 @@ ndet_signal_catcher(sig, code, scp)
     }
 
     NTFY_BEGIN_INTERRUPT;
+#if defined(SVR4) || defined(__linux__)
+    ndet_signal_code = code->si_code;
+#else
     ndet_signal_code = code;
+#endif
     ndet_signal_context = scp;
     sigemptyset( &newmask );
     sigaddset( &newmask, sig );
@@ -834,8 +840,18 @@ Done:
      * definition but is included as a means of reducing compatibility
      * problems.
      */
+#if defined(SVR4) || defined(__linux__)
+    if (old_action->sa_flags & SA_SIGINFO) {
+	if (old_action->sa_sigaction != NULL)
+	    old_action->sa_sigaction(sig, code, scp);
+    } else if (old_action->sa_handler != SIG_DFL
+	       && old_action->sa_handler != SIG_IGN) {
+	old_action->sa_handler(sig);
+    }
+#else
     if (old_handler != SIG_DFL && old_handler != SIG_IGN)
 	old_handler(sig, code, scp);
+#endif
 
     /* This write guarentees that the select will return so the signal can
      * be processed.
