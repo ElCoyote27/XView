@@ -224,6 +224,18 @@ notify_client(nclient)
     Notify_value(*pri_func) ();
     int             maxfds = GETDTABLESIZE();
 
+    /*
+     * The fd_sets below are FD_SETSIZE bits wide, and that is also the
+     * range the detector selects over, so never advertise more descriptors
+     * than the bitmaps can describe: getdtablesize() returns the process'
+     * descriptor limit, which exceeds FD_SETSIZE once RLIMIT_NOFILE is
+     * raised past it, and the default prioritizer would then walk - and
+     * clear - past the end of them.
+     */
+    if (maxfds > FD_SETSIZE) {
+	maxfds = FD_SETSIZE;
+    }
+
     /* Check if heap access protected */
     ntfy_assert((!NTFY_IN_INTERRUPT || NTFY_DEAF_INTERRUPT), 21
 		/* In interrupt when notify */);

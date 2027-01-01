@@ -80,6 +80,17 @@ Requires: libXpm, libX11, libXext, libXt, ncurses, xorg-x11-server-utils, xorg-x
   configured font is missing; handle format-32 properties as long
   (LP64-safe, no 32-bit ABI change). Issues identified in the
   retro-vault/open-look audit, applied independently.
+- libxview/notify: never scan fd_sets past FD_SETSIZE. notify_client()
+  advertised getdtablesize() - the process' RLIMIT_NOFILE - as the range of
+  descriptors the fd_sets it passes to the prioritizer describe, and
+  ndis_send_ascending_fd() walked and cleared that many bits in FD_SETSIZE
+  wide bitmaps. With a soft limit above 1024 a client read and FD_CLR-wrote
+  past its own frame and later jumped through the wrecked return address, so
+  every XView client died at startup in the idle event loop. Clamp the
+  advertised range and the walker, and cap the range the fd detector accepts
+  so notify_fd() reports NOTIFY_BADF instead of letting FD_SET() write past
+  the condition bitmaps. Same clamp upstream open-look added (fbd66c2); the
+  contool and guide setrlimit() workarounds are now redundant.
 
 * Fri Jul 10 2026 Vincent S. Cojot <openlook@NOSPAM.cojot.name> 3.2p1.4-25.41
 - rebuilt on RHEL9.8. Replace XAllocID() on Linux with xv_unique_key() too.

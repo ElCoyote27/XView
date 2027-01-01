@@ -116,6 +116,14 @@ ndis_send_ascending_fd(nclient, nbits, bits_ptr, func)
     register        fd, i, byteNum;
     unsigned long   byte;
 
+    /*
+     * bits_ptr describes at most FD_SETSIZE descriptors, so ignore any range
+     * beyond that, however large the caller's descriptor limit is.
+     */
+    if (nbits > FD_SETSIZE) {
+	nbits = FD_SETSIZE;
+    }
+
     /* Send fd (by ascending numbers) */
     for (i = 0; i < howmany(nbits, NFDBITS); i++)
 	if (bits_ptr->fds_bits[i])

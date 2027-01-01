@@ -17,6 +17,7 @@ static char     sccsid[] = "@(#)ndet_fd.c 20.14 93/06/28 Copyr 1985 Sun Micro";
 
 #include <xview_private/ntfy.h>
 #include <xview_private/ndet.h>
+#include <sys/select.h>			/* For FD_SETSIZE */
 #ifdef SVR4
 #include <unistd.h>
 #endif /* SVR4 */
@@ -38,8 +39,18 @@ pkg_private int
 ndet_check_fd(fd)
     int             fd;
 {
-    if (ndet_fd_table_size == 0)
+    if (ndet_fd_table_size == 0) {
 	ndet_fd_table_size = GETDTABLESIZE();
+	/*
+	 * Conditions are kept in FD_SETSIZE bit bitmaps and the detector
+	 * selects over FD_SETSIZE descriptors, so a descriptor beyond that
+	 * cannot be monitored at all.  Report it as bad instead of letting
+	 * FD_SET() write past the end of those bitmaps.
+	 */
+	if (ndet_fd_table_size > FD_SETSIZE) {
+	    ndet_fd_table_size = FD_SETSIZE;
+	}
+    }
     if (fd < 0 || fd >= ndet_fd_table_size) {
 	ntfy_set_errno(NOTIFY_BADF);
 	return (-1);
