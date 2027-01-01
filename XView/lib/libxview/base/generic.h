@@ -113,7 +113,7 @@ typedef enum {
 	/* FIXME:
 	 * XV_KEY_DATA is really ATTR_INT + ATTR_OPAQUE
 	 */
-#if defined(__x86_64__) || defined(__ia64__) || defined(_XV_API_BROKEN_64BIT)
+#if defined(__x86_64__) || defined(__ia64__) || defined(_XV_API_BROKEN_64BIT) || defined(__LP64__)
 	XV_KEY_DATA		= GENERIC_ATTR(ATTR_OPAQUE_PAIR, 64),
 #else
 	XV_KEY_DATA		= GENERIC_ATTR(ATTR_INT_PAIR,	 64),
@@ -255,7 +255,7 @@ typedef struct {
 
 typedef enum {
 /* Alpha compatibility, mbuck@debian.org */
-#if defined(__alpha) || defined(__x86_64__) || defined(__ia64__) || defined(_XV_API_BROKEN_64BIT)
+#if defined(__alpha) || defined(__x86_64__) || defined(__ia64__) || defined(_XV_API_BROKEN_64BIT) || defined(__LP64__)
     XV_INIT_ARGS             = XV_ATTR(ATTR_OPAQUE_PAIR,       	4),
     XV_INIT_ARGC_PTR_ARGV    = XV_ATTR(ATTR_OPAQUE_PAIR,       	7),  /* -S- */
 #else

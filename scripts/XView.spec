@@ -92,6 +92,29 @@ Requires: libXpm, libX11, libXext, libXt, ncurses, xorg-x11-server-utils, xorg-x
   the condition bitmaps. Same clamp upstream open-look added (fbd66c2); the
   contool and guide setrlimit() workarounds are now redundant.
 
+- libxview/olwm: enable the 64-bit code paths on every LP64 system.  The
+  conditions that mean "this ABI passes attributes, Xv ids, notify condition
+  words and XSendEvent data in a 64-bit slot" named x86-64, ia64 and Alpha
+  only, so an arm64 or ppc64 build compiled the 32-bit layouts and, as
+  upstream put it, crashed at startup.  Test __LP64__ too, in all 26
+  conditions of that family across 20 files, matching upstream open-look
+  (d5503b9).  Upstream keeps its public headers in include/xview/ and spells
+  the conditions differently, so this is a semantic port rather than their
+  patch; each condition stays on one line so it remains greppable and the
+  edit is line-count-neutral.  Includes the three attr.c varargs sanitizers
+  our own audit added, so they follow the same rule as the headers they
+  pair with.  Two neighbours are deliberately untouched: xv_rop.c picks a
+  byte order, i.e. endianness rather than word size (upstream appended
+  __LP64__ there under their own "I really don't know what's going on here"
+  FIXME, which would claim little-endian on a big-endian LP64 host), and
+  generic.c's __alpha-only guards are an Alpha varargs quirk that upstream
+  also left alone.  This adds LP64 detection next to the per-architecture
+  -D_XV_API_BROKEN_64BIT of Build-LinuxXView.bash, not instead of it.
+  Preprocessor level only, and verified inert on our 32-bit build: the tree
+  compiled with and without this change yields byte-identical objects, all
+  1408 of libxview, libolgx and olwm, debug info included, against a control
+  showing two builds of the same sources are byte-identical as well.
+
 * Fri Jul 10 2026 Vincent S. Cojot <openlook@NOSPAM.cojot.name> 3.2p1.4-25.41
 - rebuilt on RHEL9.8. Replace XAllocID() on Linux with xv_unique_key() too.
 

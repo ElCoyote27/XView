@@ -295,7 +295,7 @@ panel_layout(panel_public, child, op, d1, d2, d3, d4, d5)
     Xv_Window       child;
     Window_layout_op op;
 /* Alpha compatibility, mbuck@debian.org, FIXME: I don't understand this */
-#if defined(__alpha) || defined(__x86_64__)
+#if defined(__alpha) || defined(__x86_64__) || defined(__LP64__)
     unsigned long   d1, d2, d3, d4, d5;
 #else
     int             d1, d2, d3, d4, d5;

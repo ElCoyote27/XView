@@ -132,7 +132,7 @@ Xv_private Attr_avlist copy_va_to_av( valist1, avlist1, attr1 )
                goto overflow;
             }
             for( i=0; i < cardinality; i++ ) {
-#ifdef _XV_API_BROKEN_64BIT
+#if defined(_XV_API_BROKEN_64BIT) || defined(__LP64__)
 		/* Sanitize and strip 64-bit spill in attribute values */
 	        unsigned long value = va_arg( valist, Attr_attribute );
 		switch (ATTR_BASE_TYPE(attr)) {
@@ -191,7 +191,7 @@ Xv_private Attr_avlist copy_va_to_av( valist1, avlist1, attr1 )
                          goto overflow;
                       }
                       for( i=0; i < cardinality; i++ ) {
-#ifdef _XV_API_BROKEN_64BIT
+#if defined(_XV_API_BROKEN_64BIT) || defined(__LP64__)
 			/* Sanitize and strip 64-bit spill in attribute values */
 			unsigned long value = va_arg( valist, Attr_attribute );
 			switch (ATTR_BASE_TYPE(attr)) {
@@ -257,7 +257,7 @@ Xv_private Attr_avlist copy_va_to_av( valist1, avlist1, attr1 )
                      goto overflow;
                   }
                   for( i=0; i < count; i++ ) {
-#ifdef _XV_API_BROKEN_64BIT
+#if defined(_XV_API_BROKEN_64BIT) || defined(__LP64__)
 			/* Sanitize and strip 64-bit spill in attribute values */
 			unsigned long value = va_arg( valist, Attr_attribute );
 			switch (ATTR_BASE_TYPE(attr)) {

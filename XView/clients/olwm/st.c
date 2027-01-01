@@ -35,7 +35,7 @@ static void rehash();
 
 /*#define do_hash(key, table) (*table->hash)(key, table->num_bins)*/
 
-#if defined(_XV_API_BROKEN_64BIT)
+#if defined(_XV_API_BROKEN_64BIT) || defined(__LP64__)
 #define do_hash(key, table)\
     ((table->hash == ST_PTRHASH) ? (((long) (key) >> 2) % table->num_bins) :\
 	(table->hash == ST_NUMHASH) ? ((long) (key) % table->num_bins) :\
