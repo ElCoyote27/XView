@@ -14,6 +14,7 @@
 #include "olgx_impl.h"
 #include "busy.h"
 #include "grey.h"
+#include "ol_utf8.h"
 
 /*
  * olgx_real_main_initialize() Mallocs a ginfos struct,initilaises it
@@ -54,6 +55,12 @@ olgx_main_initialize(dpy, screen, depth, d_flag, glyphfont_struct,
     int             i;
     int             num_colors;
 
+
+    /*
+     * Opt-in UTF-8 text handling. Leaves every locale category alone, and
+     * does nothing at all unless XVIEW_UTF8=1 is in the environment.
+     */
+    (void) ol_utf8_init();
 
     /* Malloc a ginfo struct  */
 

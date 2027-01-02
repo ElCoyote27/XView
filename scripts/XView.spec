@@ -91,7 +91,18 @@ Requires: libXpm, libX11, libXext, libXt, ncurses, xorg-x11-server-utils, xorg-x
   so notify_fd() reports NOTIFY_BADF instead of letting FD_SET() write past
   the condition bitmaps. Same clamp upstream open-look added (fbd66c2); the
   contool and guide setrlimit() workarounds are now redundant.
-
+- libolgx/libxview: opt-in UTF-8 text handling, enabled with XVIEW_UTF8=1.
+  New private ol_utf8 helpers in libolgx (UTF-8 decoding and validation,
+  grapheme-aware cursor stepping, XFontSet metrics and drawing cached per
+  display/font) and the xv_utf8 XIM/XIC input-context lifecycle in
+  libxview, initialised from server_init() and olgx_real_main_initialize()
+  and released with their window and before their display closes. No
+  public symbol, header or structure change and no new dependency; with
+  the switch unset every existing code path is untouched. Adapted from
+  retro-vault/open-look (ae905ff): unlike upstream these helpers report
+  unavailability so callers keep the core Latin-1 text path when no
+  ISO10646 core font or UTF-8 locale is available, and the fallback font
+  pattern can be overridden with XVIEW_UTF8_FONT.
 - libxview/olwm: enable the 64-bit code paths on every LP64 system.  The
   conditions that mean "this ABI passes attributes, Xv ids, notify condition
   words and XSendEvent data in a 64-bit slot" named x86-64, ia64 and Alpha

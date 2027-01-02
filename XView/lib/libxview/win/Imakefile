@@ -38,7 +38,8 @@ TEXT_OBJS =\
 	win_bell.o\
 	win_damage.o\
 	win_compat.o\
-	win_keymap.o
+	win_keymap.o\
+	win_utf8.o
 
 SRCS =\
 	win_cursor.c\
@@ -51,7 +52,8 @@ SRCS =\
 	win_bell.c\
 	win_damage.c\
 	win_compat.c\
-	win_keymap.c
+	win_keymap.c\
+	win_utf8.c
 
 
 

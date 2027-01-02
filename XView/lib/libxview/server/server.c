@@ -38,6 +38,8 @@ static char     sccsid[] = "@(#)server.c 20.157 93/04/28";
 #include <X11/Xutil.h>
 #include <X11/Xatom.h>
 #include <X11/Xresource.h>
+#include "../../libolgx/ol_utf8.h"
+#include "../win/win_utf8.h"
 
 #define	LIB_LOCALE	"/lib/locale/"
 
@@ -765,6 +767,13 @@ server_init(parent, server_public, avlist)
 #endif /* OW_I18N */
     }
 #endif /* OS_HAS_LOCALE */
+
+    /*
+     * Opt-in UTF-8 text handling. Does nothing, and changes no locale
+     * setting, unless XVIEW_UTF8=1 is in the environment.
+     */
+    ol_utf8_init();
+
     /*
      * End of Sundae buyback code replacement for 
      *    defaults_load_db(filename);
@@ -1414,6 +1423,15 @@ server_destroy(server_public, status)
             server->xim = NULL;
 	}
 #endif /* OW_I18N */
+
+	/*
+	 * Release input contexts and fontsets before the display closes;
+	 * Xlib cannot clean them up afterwards.
+	 */
+	if (ol_utf8_enabled()) {
+	    xv_utf8_display_destroy(server->xdisplay);
+	    ol_utf8_close(server->xdisplay);
+	}
 
 	XCloseDisplay(server->xdisplay);
 	xv_free(server);

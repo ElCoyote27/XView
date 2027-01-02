@@ -28,6 +28,8 @@ static char     sccsid[] = "@(#)window.c 20.156 93/06/28";
 #include <xview/notify.h>
 #include <xview_private/windowimpl.h>
 #include <xview/server.h>
+#include "../win/win_utf8.h"
+#include "../../libolgx/ol_utf8.h"		/* For ol_utf8_enabled() */
 #include <xview/screen.h>
 #include <xview/window.h>
 #include <xview/cms.h>
@@ -753,6 +755,10 @@ window_destroy_win_struct(win_public, status)
 	}
 #endif /* OW_I18N */
 	DRAWABLE_INFO_MACRO(win_public, info);
+	/* The window's UTF-8 input context dies with it (XVIEW_UTF8). */
+	if (ol_utf8_enabled()) {
+	    xv_utf8_window_destroy(xv_display(info), xv_xid(info));
+	}
 	/*
 	 * Remove conditions from notifier.  Could remove just conditions set
 	 * in window_init(), but we do everyone a favor here because it is
