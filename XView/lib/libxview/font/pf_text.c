@@ -17,9 +17,10 @@ static char     sccsid[] = "@(#)pf_text.c 20.34 93/06/28 SMI";
 #include <sys/types.h>
 #include <pixrect/pixrect.h>
 #include <pixrect/pixfont.h>
+#include "../../libolgx/ol_utf8.h"
+#include <xview_private/font_impl.h>
 #ifdef OW_I18N
 #include <xview/xv_i18n.h>
-#include <xview_private/font_impl.h>
 #endif /* OW_I18N */
 #include <xview/font.h>
 #include <xview_private/portable.h>
@@ -231,6 +232,27 @@ xv_pf_textwidth(len, pf, str)
      * build (using cc), complains about "no automatic aggregate initialization"
      */
     XV_BZERO(&overall_return, sizeof(XCharStruct));
+
+#ifndef OW_I18N
+    /*
+     * UTF-8 mode measures with an XFontSet instead of counting bytes. When
+     * UTF-8 is off, no fontset is available, or the text is not valid
+     * UTF-8, this falls through to the core metrics below, so the behaviour
+     * of every existing caller is unchanged.
+     */
+    if (ol_utf8_enabled() && xv_get(pf, FONT_TYPE) == FONT_TYPE_TEXT) {
+	int             utf8_width;
+
+	utf8_width = ol_utf8_width((Display *) FONT_PRIVATE(pf)->display,
+				   font_info->fid, str, len);
+	if (utf8_width != OL_UTF8_UNAVAILABLE) {
+	    size.x = utf8_width;
+	    /* max height so won't clip */
+	    size.y = font_info->ascent + font_info->descent;
+	    return (size);
+	}
+    }
+#endif /* !OW_I18N */
 
 #ifdef OW_I18N
     if (font->type == FONT_TYPE_TEXT)  {

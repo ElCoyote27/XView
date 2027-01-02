@@ -44,8 +44,7 @@ TEXT_OBJS =\
 		item_get.o	p_txt.o		p_choice.o	p_btn.o\
 		p_msg.o		p_slider.o	p_list.o	p_num_txt.o\
 		p_gauge.o	p_ambtn.o	p_drop.o	p_mlinetxt.o\
-		p_list2.o ${OFILES.panel.XvI18nLevel}
-		
+		p_list2.o	p_utf8.o ${OFILES.panel.XvI18nLevel}
 
 SRCS=\
 		p_utl.c		panel.c		p_set.c\
@@ -58,7 +57,7 @@ SRCS=\
 		p_utl_data.c	panel_data.c	item_data.c	p_btn_data.c\
 		p_chcedata.c	p_txt_data.c	p_msg_data.c	p_lst_data.c\
 		p_ntx_data.c	p_amb_data.c	p_mlinetxt.c	p_mltxdata.c \
-		p_list2.c ${CFILES.panel.XvI18nLevel}
+		p_list2.c	p_utf8.c ${CFILES.panel.XvI18nLevel}
 		
 
 

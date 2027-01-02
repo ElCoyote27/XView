@@ -404,6 +404,18 @@ fi
   unavailability so callers keep the core Latin-1 text path when no
   ISO10646 core font or UTF-8 locale is available, and the fallback font
   pattern can be overridden with XVIEW_UTF8_FONT.
+- libxview: panel TEXT editing follows UTF-8 clusters while the switch is
+  on.  New private p_utf8 helpers insert, delete, lay out and select whole
+  clusters, so a caret or a truncation never separates an accent from the
+  character it belongs to; panel_paint_text() draws through a fontset and
+  xv_pf_textwidth() measures through one, both falling back to the core
+  text path whenever UTF-8 is unavailable.  Key input filters XIM events
+  and translates keysyms to UTF-8.  Also fixes an overrun found while
+  porting: input_message() wrote buffer[buf_length] = 0 to a 256-byte
+  static buffer that XLookupString() was allowed to fill completely, and
+  translate_key() clamps its copy to the size it is given without
+  terminating it, which the keypad path then takes strlen() of.  That
+  last fix applies whether or not the switch is on.
 
 * Tue Dec 29 2026 Vincent S. Cojot <openlook@NOSPAM.cojot.name> 3.2p1.4-25.42
 - libxview: audit fixes: uninitialized returns, NULL guards at teardown,

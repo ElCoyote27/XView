@@ -11,6 +11,7 @@ static char     sccsid[] = "@(#)p_utl.c 20.100 93/06/28";
  */
 
 #include <X11/X.h>
+#include "../../libolgx/ol_utf8.h"
 #include <xview_private/i18n_impl.h>
 #include <xview_private/panel_impl.h>
 #include <xview/cms.h>
@@ -881,8 +882,16 @@ panel_paint_text(pw, font_xid, color_index, x, y, str)
     XChangeGC(display, gc_list[SCREEN_NONSTD_GC],
 	      GCForeground | GCBackground | GCFunction | GCPlaneMask |
 	      GCFillStyle | GCFont, &gc_value);
-    XDrawString(display, xid, gc_list[SCREEN_NONSTD_GC], x, y, str,
-		strlen(str));
+    /*
+     * UTF-8 mode draws panel text through an XFontSet; core drawing stays
+     * the fallback whenever UTF-8 is off or no fontset is available.
+     */
+    if (!ol_utf8_enabled() ||
+	!ol_utf8_draw(display, xid, font_xid, gc_list[SCREEN_NONSTD_GC],
+		      x, y, str, strlen(str))) {
+	XDrawString(display, xid, gc_list[SCREEN_NONSTD_GC], x, y, str,
+		    strlen(str));
+    }
 #endif /* OW_I18N */
 }
 
