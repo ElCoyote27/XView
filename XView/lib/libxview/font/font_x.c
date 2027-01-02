@@ -16,6 +16,7 @@ static char     sccsid[] = "@(#)font_x.c 20.33 93/06/28";
 #include <X11/Xlib.h>
 #include <pixrect/pixrect.h>
 #include <xview/font.h>		/* for FONT_INFO */
+#include "../../libolgx/ol_utf8.h"
 #ifdef OW_I18N
 #include <xview_private/font_impl.h>
 #include <locale.h>
@@ -213,5 +214,25 @@ xv_unload_x_font(display, font_opaque)
     register Display *display;
     Xv_opaque       font_opaque;
 {
-    XFreeFont(display, (XFontStruct *) font_opaque);
+    XFontStruct    *info = (XFontStruct *) font_opaque;
+
+    if (!info) {
+        /*
+         * Nothing to release.  XFreeFont() dereferences its argument, so
+         * passing an unloaded font through used to crash here.
+         */
+        return;
+    }
+    /*
+     * ol_utf8 caches one XFontSet per display and X font id, built from this
+     * font's own name.  The server reuses freed ids, so the entry must be
+     * dropped before XFreeFont(): otherwise a later font that happens to get
+     * the same id keeps measuring and drawing with this font's fontset.  The
+     * cache only holds anything when UTF-8 mode is on, so this is free
+     * otherwise.
+     */
+    if (ol_utf8_enabled()) {
+        ol_utf8_forget_font(display, info->fid);
+    }
+    XFreeFont(display, info);
 }

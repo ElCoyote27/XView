@@ -19,6 +19,8 @@ static char     sccsid[] = "@(#)p_list.c 1.142 93/06/28";
 #include <xview_private/p_lst_impl.h>
 #include <xview_private/draw_impl.h>
 #include <xview/font.h>
+#include "../../libolgx/ol_utf8.h"
+#include <xview_private/font_impl.h>
 #include <xview/scrollbar.h>
 #include <xview_private/sb_impl.h>
 #include <xview/server.h>
@@ -2180,6 +2182,45 @@ clear_all_choices(menu, menu_item)	/*ARGSUSED*/
 }
 
 
+/*
+ * Width of `string' over `len' bytes, the way this file measures displayed
+ * text.  With XVIEW_UTF8 on the measurement goes through a fontset, so a
+ * multi-byte character is no longer charged one byte's width each.  When
+ * UTF-8 is off, when no fontset can be built for this font, or when the
+ * bytes are not valid UTF-8, the core metrics are used, which is what this
+ * code has always done.  The truncation loops and paint_row() all come
+ * through here so that a row is never measured one way and drawn another.
+ */
+static int
+list_text_width(Xv_font font, XFontStruct *font_struct, char *string, int len)
+{
+    if (ol_utf8_enabled() && font) {
+	Display        *display = (Display *) FONT_PRIVATE(font)->display;
+	int             width = ol_utf8_width(display, font_struct->fid,
+					      string, len);
+
+	if (width != OL_UTF8_UNAVAILABLE) {
+	    return width;
+	}
+    }
+    return XTextWidth(font_struct, string, len);
+}
+
+/*
+ * Step a displayed length back by one character: a whole cluster while UTF-8
+ * mode is on, so an accent is never truncated away from the character it
+ * belongs to.  ol_utf8_prev() always returns a smaller offset while len is
+ * positive, so the loops that use this cannot spin.
+ */
+static int
+list_width_back(Xv_font font, char *string, int len)
+{
+    if (!ol_utf8_enabled() || !font) {
+	return len - 1;
+    }
+    return ol_utf8_prev(string, len);
+}
+
 static void
 compute_dimensions(ip, dp)
     Item_info	   *ip;
@@ -2241,11 +2282,19 @@ compute_dimensions(ip, dp)
 	while (XwcTextEscapement(font_set, dp->TITLE, dp->title_display_str_len)
 	       > max_string_width)
 #else
-	while (XTextWidth(font_struct, dp->title, dp->title_display_str_len)
-	       > max_string_width)
+	while (dp->title_display_str_len > 0 &&
+	       list_text_width(ip->panel->bold_font, font_struct,
+			       dp->title, dp->title_display_str_len) >
+	       max_string_width)
 #endif /* OW_I18N */
 	{
+#ifdef OW_I18N
 	    dp->title_display_str_len--;
+#else
+	    dp->title_display_str_len =
+		list_width_back(ip->panel->bold_font, dp->title,
+				dp->title_display_str_len);
+#endif /* OW_I18N */
 	}
     }
 
@@ -3256,14 +3305,29 @@ paint_row(dp, row)
 			  row->display_str_len
 			  );
 #else
-	    XDrawString(display, xid, gc_list[SCREEN_TEXT_GC],
-			string_rect.r_left,
-			string_rect.r_top 
-				+ ((string_rect.r_height + panel_fonthome(font)) / 2) 
-			  	- 1,
-			row->string, 
-			row->display_str_len
-			);
+	    /*
+	     * Same position and same length as before: only the primitive
+	     * changes, and only while UTF-8 mode has a fontset for this font.
+	     * Reporting unavailable draws with core metrics rather than
+	     * leaving the row blank.
+	     */
+	    if (!ol_utf8_enabled() ||
+		!ol_utf8_draw(display, xid, (Font) xv_get(font, XV_XID),
+			      gc_list[SCREEN_TEXT_GC],
+			      string_rect.r_left,
+			      string_rect.r_top
+				+ ((string_rect.r_height + panel_fonthome(font)) / 2)
+				- 1,
+			      row->string, row->display_str_len)) {
+		XDrawString(display, xid, gc_list[SCREEN_TEXT_GC],
+			    string_rect.r_left,
+			    string_rect.r_top
+				+ ((string_rect.r_height + panel_fonthome(font)) / 2)
+				- 1,
+			    row->string,
+			    row->display_str_len
+			    );
+	    }
 	    if (row->font) {
 		/* Set the text gc back to the standard font */
 		XSetFont(display, gc_list[SCREEN_TEXT_GC],
@@ -3685,10 +3749,18 @@ set_row_display_str_length(dp, row)
     row->display_str_len = row->string ? strlen(row->string) : 0;
     max_string_width = dp->list_box.r_width - LIST_BOX_BORDER_WIDTH -
 	ROW_MARGIN - dp->string_x;
-    while (XTextWidth(font_struct, row->string, row->display_str_len) >
+    while (row->display_str_len > 0 &&
+	   list_text_width(row->font ? row->font : dp->font, font_struct,
+			   row->string, row->display_str_len) >
 	   max_string_width) {
 #endif /* OW_I18N */
+#ifdef OW_I18N
 	row->display_str_len--;
+#else
+	row->display_str_len = list_width_back(row->font ? row->font : dp->font,
+					      row->string,
+					      row->display_str_len);
+#endif /* OW_I18N */
     }
 }
 

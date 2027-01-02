@@ -367,6 +367,8 @@ fi
   safe cursor steps, XFontSet metrics and XIM input, Latin-1 fallback.
 - libxview: panel TEXT editing follows UTF-8 clusters, so a caret or a
   truncation never splits an accent; fixes a one-byte key-buffer overrun.
+- libxview: panel LIST rows are measured and drawn alike in UTF-8, and
+  a cached fontset is dropped when its font id is freed.
 * Tue Dec 29 2026 Vincent S. Cojot <openlook@NOSPAM.cojot.name> 3.2p1.4-25.42
 - libxview: audit fixes: uninitialized returns, NULL guards at teardown,
   UB argument lists in om_set, menu walks reading past item lists, textsw
