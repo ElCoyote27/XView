@@ -370,14 +370,14 @@ fi
 - libxview: panel LIST rows are measured and drawn alike in UTF-8, and
   a cached fontset is dropped when its font id is freed.
 * Tue Dec 29 2026 Vincent S. Cojot <openlook@NOSPAM.cojot.name> 3.2p1.4-25.42
-- libxview: audit fixes: uninitialized returns, NULL guards at teardown,
-  UB argument lists in om_set, menu walks reading past item lists, textsw
-  line-table bounds, static XEvent in xv_input_readevent, SA_SIGINFO
-  handler chaining and fcntl/LP64 guards in the notifier.
+- libxview: audit fixes: uninitialized returns, teardown NULL guards,
+  UB om_set argument lists, menu and textsw line-table bounds.
+- libxview: audit fixes: a static XEvent in xv_input_readevent,
+  SA_SIGINFO handler chaining, fcntl and LP64 guards in the notifier.
 - textedit: overlapping strcpy() on the icon label now memmove().
 - olwm/olvwm-4.5: fall back to the "fixed" font instead of aborting when a
-  configured font is missing; handle format-32 properties as long
-  (LP64-safe, no 32-bit ABI change). Issues identified in the
+  configured font is missing.
+- olwm/olvwm-4.5: format-32 properties as long (LP64-safe), from the
   retro-vault/open-look audit, applied independently.
 
 * Fri Jul 10 2026 Vincent S. Cojot <openlook@NOSPAM.cojot.name> 3.2p1.4-25.41
@@ -387,10 +387,10 @@ fi
 - update Xinitrc.ol to auto-unlock gnome keyring at OWacomp login.
 
 * Sat Apr 11 2026 Vincent S. Cojot <openlook@NOSPAM.cojot.name> 3.2p1.4-25.39
-- scroll wheel: multi-line steps from visible viewport (base + floor, cap at
-  one page); xview_scroll_wheel_step and tunables in sb_scroll.c / sb_impl.h,
-  scrollbar_scroll_by_client_units in sb_scroll.c; textsw (txt_scroll.c),
-  scrollbar (sb_event.c), canvas (cnvs_input.c), panel scrolling list (p_list.c)
+- scroll wheel: multi-line steps from the visible viewport (base + floor,
+  capped at a page), xview_scroll_wheel_step and tunables in sb_impl.h.
+- scroll wheel: wired into textsw, scrollbar, canvas and panel list with
+  scrollbar_scroll_by_client_units in sb_scroll.c.
 - xview_scroll_wheel: small-viewport and per-tick half-view cap so short files
   are not jumpy; multi-line floor only when enough lines are visible
 - scroll wheel: one line (or row) per tick for small text buffers and short
@@ -399,10 +399,8 @@ fi
   trees from source zip (smaller SRPM; *.o alone misses binaries in those dirs)
 
 * Sat Apr 04 2026 Vincent S. Cojot <openlook@NOSPAM.cojot.name> 3.2p1.4-25.38
-- file_chooser: fix broken file sorting on glibc/UTF-8 systems;
-  strxfrm() produces opaque binary collation keys on glibc which are
-  corrupted by tolower() in the no-case comparison functions; use
-  original filenames for case-insensitive sorting instead of xfrm data
+- file_chooser: fix sorting on glibc/UTF-8 systems: strxfrm() keys are
+  opaque and tolower() corrupted them; sort original filenames instead.
 - file_list.c: fix file_list_no_case_ascend_compare and
   file_list_no_case_descend_compare to compare vals.string
 - file_chsr.c: fix fchsr_no_case_ascend_compare and
@@ -413,29 +411,23 @@ fi
   after the parent textsw view has been destroyed
 - txt_event.c: guard textsw_event() entry with view magic validation;
   rejects all events delivered to destroyed views in one place
-- txt_once.c: move view->magic zeroing after textsw_notify() in
-  textsw_view_cleanup so VIEW_FROM_FOLIO_OR_VIEW macro can still
-  identify the view during the DESTROY_VIEW notification; clear
-  WIN_CLIENT_DATA on all File Chooser popup frames during folio
-  destruction so stale view pointers are not retained
-- txt_attr.c: add TEXTSW_VIEW_NULL guard in textsw_notify() after
-  VIEW_FROM_FOLIO_OR_VIEW to prevent NULL dereference if the macro
-  fails to resolve a valid view
+- txt_once.c: zero view->magic after textsw_notify() in textsw_view_cleanup
+  so VIEW_FROM_FOLIO_OR_VIEW still identifies the view on DESTROY_VIEW.
+- txt_once.c: clear WIN_CLIENT_DATA on every File Chooser popup frame
+  when the folio is destroyed, so stale view pointers are not kept.
+- txt_attr.c: TEXTSW_VIEW_NULL guard in textsw_notify() after
+  VIEW_FROM_FOLIO_OR_VIEW, so a failed lookup cannot dereference NULL.
 - txt_popup.c: validate view magic in text_view_frm_p_itm helper
 - txt_incl.c: add NULL/magic guards to include File Chooser callbacks
 - txt_load.c: add NULL/magic guards to open/save File Chooser callbacks
 - txt_search.c: add NULL guards to search panel callbacks
 - txt_store.c: add NULL guards to store panel callbacks
-- fm_input.c: add NULL guards in frame_focus_win_event_proc() for
-  destroyed Server_image and Drawable_info pointers; prevents SIGSEGV
-  when WIN_REPAINT is delivered to a frame focus window after the
-  interface has been unloaded
+- fm_input.c: NULL-guard stale Server_image and Drawable_info pointers
+  in frame_focus_win_event_proc(), which SIGSEGV'd on a late WIN_REPAINT.
 
 * Sun Mar 29 2026 Vincent S. Cojot <openlook@NOSPAM.cojot.name> 3.2p1.4-25.36
-- p_list.c: add scroll wheel support for PANEL_LIST mouse button events;
-  wheel events (buttons 4/5) were filtered out in the mouse path because
-  they are not ACTION_SELECT, now intercepted early to scroll via
-  SCROLLBAR_VIEW_START
+- p_list.c: scroll wheel on PANEL_LIST; buttons 4/5 were filtered out of
+  the mouse path as not ACTION_SELECT, now scroll via SCROLLBAR_VIEW_START.
 
 * Sun Mar 29 2026 Vincent S. Cojot <openlook@NOSPAM.cojot.name> 3.2p1.4-25.35
 - om_render.c: fix missing braces in menu select_is_menu handler causing
