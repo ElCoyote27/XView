@@ -359,64 +359,14 @@ fi
 
 %changelog
 * Sat Jan 02 2027 Vincent S. Cojot <openlook@NOSPAM.cojot.name> 3.2p1.4-25.43
-- libxview/notify: never scan fd_sets past FD_SETSIZE. notify_client()
-  advertised getdtablesize() - the process' RLIMIT_NOFILE - as the range of
-  descriptors the fd_sets it passes to the prioritizer describe, and
-  ndis_send_ascending_fd() walked and cleared that many bits in FD_SETSIZE
-  wide bitmaps. With a soft limit above 1024 a client read and FD_CLR-wrote
-  past its own frame and later jumped through the wrecked return address, so
-  every XView client died at startup in the idle event loop. Clamp the
-  advertised range and the walker, and cap the range the fd detector accepts
-  so notify_fd() reports NOTIFY_BADF instead of letting FD_SET() write past
-  the condition bitmaps. Same clamp upstream open-look added (fbd66c2); the
-  contool and guide setrlimit() workarounds are now redundant.
-- libxview/olwm: enable the 64-bit code paths on every LP64 system.  The
-  conditions that mean "this ABI passes attributes, Xv ids, notify condition
-  words and XSendEvent data in a 64-bit slot" named x86-64, ia64 and Alpha
-  only, so an arm64 or ppc64 build compiled the 32-bit layouts and, as
-  upstream put it, crashed at startup.  Test __LP64__ too, in all 26
-  conditions of that family across 20 files, matching upstream open-look
-  (d5503b9).  Upstream keeps its public headers in include/xview/ and spells
-  the conditions differently, so this is a semantic port rather than their
-  patch; each condition stays on one line so it remains greppable and the
-  edit is line-count-neutral.  Includes the three attr.c varargs sanitizers
-  our own audit added, so they follow the same rule as the headers they
-  pair with.  Two neighbours are deliberately untouched: xv_rop.c picks a
-  byte order, i.e. endianness rather than word size (upstream appended
-  __LP64__ there under their own "I really don't know what's going on here"
-  FIXME, which would claim little-endian on a big-endian LP64 host), and
-  generic.c's __alpha-only guards are an Alpha varargs quirk that upstream
-  also left alone.  This adds LP64 detection next to the per-architecture
-  -D_XV_API_BROKEN_64BIT of Build-LinuxXView.bash, not instead of it.
-  Preprocessor level only, and verified inert on our 32-bit build: the tree
-  compiled with and without this change yields byte-identical objects, all
-  1408 of libxview, libolgx and olwm, debug info included, against a control
-  showing two builds of the same sources are byte-identical as well.
-- libolgx/libxview: opt-in UTF-8 text handling, enabled with XVIEW_UTF8=1.
-  New private ol_utf8 helpers in libolgx (UTF-8 decoding and validation,
-  grapheme-aware cursor stepping, XFontSet metrics and drawing cached per
-  display/font) and the xv_utf8 XIM/XIC input-context lifecycle in
-  libxview, initialised from server_init() and olgx_real_main_initialize()
-  and released with their window and before their display closes. No
-  public symbol, header or structure change and no new dependency; with
-  the switch unset every existing code path is untouched. Adapted from
-  retro-vault/open-look (ae905ff): unlike upstream these helpers report
-  unavailability so callers keep the core Latin-1 text path when no
-  ISO10646 core font or UTF-8 locale is available, and the fallback font
-  pattern can be overridden with XVIEW_UTF8_FONT.
-- libxview: panel TEXT editing follows UTF-8 clusters while the switch is
-  on.  New private p_utf8 helpers insert, delete, lay out and select whole
-  clusters, so a caret or a truncation never separates an accent from the
-  character it belongs to; panel_paint_text() draws through a fontset and
-  xv_pf_textwidth() measures through one, both falling back to the core
-  text path whenever UTF-8 is unavailable.  Key input filters XIM events
-  and translates keysyms to UTF-8.  Also fixes an overrun found while
-  porting: input_message() wrote buffer[buf_length] = 0 to a 256-byte
-  static buffer that XLookupString() was allowed to fill completely, and
-  translate_key() clamps its copy to the size it is given without
-  terminating it, which the keypad path then takes strlen() of.  That
-  last fix applies whether or not the switch is on.
-
+- libxview/notify: never scan fd_sets past FD_SETSIZE; advertising
+  RLIMIT_NOFILE as their width crashed every client past a 1024 fd limit.
+- libxview/olwm: choose the 64-bit attribute layouts from __LP64__
+  instead of a CPU list, so arm64 and ppc64 build correctly.
+- libolgx/libxview: opt-in UTF-8 text handling (XVIEW_UTF8=1): cluster-
+  safe cursor steps, XFontSet metrics and XIM input, Latin-1 fallback.
+- libxview: panel TEXT editing follows UTF-8 clusters, so a caret or a
+  truncation never splits an accent; fixes a one-byte key-buffer overrun.
 * Tue Dec 29 2026 Vincent S. Cojot <openlook@NOSPAM.cojot.name> 3.2p1.4-25.42
 - libxview: audit fixes: uninitialized returns, NULL guards at teardown,
   UB argument lists in om_set, menu walks reading past item lists, textsw
